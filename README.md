@@ -1,13 +1,26 @@
+<p align="center"><a href="https://orbitcursedstudio.github.io/"><img src="https://orbitcursedstudio.github.io/og.png" alt="Orbit Cursed Studio: strange little games, free in your browser" width="720"></a></p>
+
 # Infinity (demo)
 
-**Play it in your browser: https://orbitcursedstudio.github.io/infinity-demo/**
+**Pixel-art roguelike · Free in your browser · Computer or phone**
 
-The first three floors of Infinity, a hardcore pixel-art climb up a tower that swallowed dying worlds.
-Light three seals on each floor, read the boss's red warnings, and take the Stair up.
-When your climber dies, the save is deleted. All you keep is what you learned.
+The first three floors of Infinity, a hardcore climb up a tower that swallowed dying worlds. Light three seals on each floor, read the boss's red warnings, and take the Stair up. When your climber dies, the save is deleted. All you keep is what you learned.
 
-- Keyboard and mouse: WASD to move, the mouse aims, left click attacks, right click or Shift rolls, E uses things, Esc pauses.
-- A gamepad works too. Every key can be changed under Keys on the title screen.
-- Best on a desktop browser. Your progress is kept in this browser only.
+### ▶ [Play Infinity (demo) now](https://orbitcursedstudio.github.io/infinity-demo/)
 
-Version 0.11.261122. This repository holds only the built demo. All rights reserved.
+- Keyboard and mouse, a gamepad, or touch controls on phones
+- Every key can be changed under Keys on the title screen
+- Your climb saves in this browser
+
+#### How to play
+
+- Keyboard: WASD to move, the mouse aims, left click attacks, right click or Shift rolls, E uses things, Esc pauses
+- Phone: drag on the left to move; ATK, ROLL and USE on the right (add ?notouch to the address to hide them)
+
+**More games:** [Orbit Cursed Studio](https://orbitcursedstudio.github.io/) makes free, original browser games: party games, puzzles, arcade action and bigger adventures.
+
+---
+
+This repository holds only the published, compiled game, served by GitHub Pages. The source code is private.
+
+Copyright © 2026 Orbit Cursed Studio. All rights reserved. See [LICENSE](LICENSE).
