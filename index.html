@@ -7,6 +7,16 @@
   <meta name="description" content="Infinity (demo) by Orbit Cursed Studio: a hardcore pixel-art climb up a tower that swallowed dying worlds.">
   <title>Infinity (demo) · Orbit Cursed Studio</title>
   <link rel="icon" href="TemplateData/favicon.ico">
+  <script>
+    // Browsers can refuse to lock the mouse (Esc then a quick click, some embedded browsers). Unity would turn that
+    // refusal into an "error occurred" pop-up; swallow it instead: the game keeps running and asks again on the next click.
+    (function () {
+      var P = Element.prototype, orig = P.requestPointerLock; if (!orig) return;
+      P.requestPointerLock = function () {
+        try { var r = orig.apply(this, arguments); return r && typeof r.catch === "function" ? r.catch(function () {}) : r; } catch (e) { return undefined; }
+      };
+    })();
+  </script>
   <style>
     :root { --bg: #07060f; --line: #2a2448; --text: #efe9ff; --dim: #8d87b0; --inf: #b06dff; --gold: #e8c26a; }
     * { box-sizing: border-box; }
