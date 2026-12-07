@@ -1,150 +1,178 @@
 <!DOCTYPE html>
-<html lang="en-us">
-  <head>
-    <meta charset="utf-8">
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <title>Infinity (demo)</title>
-    <link rel="shortcut icon" href="TemplateData/favicon.ico">
-    <link rel="stylesheet" href="TemplateData/style.css">
-  </head>
-  <body>
-    <div id="unity-container" class="unity-desktop">
-      <div id="unity-fullscreen-container">
-        <canvas id="unity-canvas" width="960" height="600" tabindex="-1"></canvas>
-        <div id="unity-loading-container">
-          <div id="unity-loading-bar">
-            <div id="unity-logo"></div>
-            <div id="unity-progress-bar-empty">
-              <div id="unity-progress-bar-full"></div>
-            </div>
-          </div>
-        </div>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#07060f">
+  <meta name="description" content="Infinity (demo) by Orbit Cursed Studio: a hardcore pixel-art climb up a tower that swallowed dying worlds.">
+  <title>Infinity (demo) · Orbit Cursed Studio</title>
+  <link rel="icon" href="TemplateData/favicon.ico">
+  <style>
+    :root { --bg: #07060f; --line: #2a2448; --text: #efe9ff; --dim: #8d87b0; --inf: #b06dff; --gold: #e8c26a; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text);
+                 font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; overscroll-behavior: none; }
+    /* starfield + purple glow behind the game */
+    body { display: flex; flex-direction: column;
+           background: radial-gradient(900px 500px at 50% 0%, #1c1238 0%, transparent 70%),
+                       radial-gradient(1px 1px at 12% 22%, #fff8 50%, transparent 51%),
+                       radial-gradient(1px 1px at 78% 14%, #fff6 50%, transparent 51%),
+                       radial-gradient(1px 1px at 33% 78%, #fff5 50%, transparent 51%),
+                       radial-gradient(1px 1px at 88% 66%, #fff7 50%, transparent 51%),
+                       radial-gradient(1px 1px at 54% 40%, #fff4 50%, transparent 51%),
+                       var(--bg); }
+
+    /* slim top bar */
+    #bar { flex: 0 0 auto; height: 44px; display: flex; align-items: center; justify-content: space-between;
+           padding: 0 14px; padding-top: env(safe-area-inset-top); }
+    #bar a { color: var(--dim); text-decoration: none; font-weight: 700; font-size: 13px; letter-spacing: .5px; }
+    #bar a:hover { color: var(--text); }
+    #bar .title { font-weight: 900; letter-spacing: 4px; color: var(--inf); font-size: 13px; }
+    #fs { background: none; border: 1px solid var(--line); color: var(--dim); border-radius: 8px; padding: 6px 10px;
+          font: 700 12px system-ui, sans-serif; cursor: pointer; }
+    #fs:hover { color: var(--text); border-color: var(--inf); }
+
+    /* the game area: the canvas keeps the game's 16:10 shape and is as big as fits */
+    #stage { flex: 1 1 auto; position: relative; display: flex; align-items: center; justify-content: center; min-height: 0;
+             padding: 0 12px 12px; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+    #frame { position: relative; border-radius: 10px; overflow: hidden; background: #000;
+             box-shadow: 0 0 0 1px var(--line), 0 20px 60px #000c, 0 0 80px #b06dff22; }
+    #unity-canvas { display: block; width: 100%; height: 100%; background: #000; outline: none; }
+    #stage:fullscreen, #frame:fullscreen { padding: 0; border-radius: 0; background: #000; }
+
+    /* loading screen */
+    #loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+               gap: 18px; background: radial-gradient(500px 260px at 50% 45%, #1c1238, #07060f 75%); transition: opacity .4s; }
+    #loading.done { opacity: 0; pointer-events: none; }
+    #loading h1 { margin: 0; font: 900 clamp(28px, 6vw, 56px) ui-monospace, Consolas, monospace; letter-spacing: 6px;
+                  color: var(--gold); text-shadow: 0 3px 0 #6b4b12, 0 0 24px #e8c26a55; }
+    #track { width: min(360px, 70%); height: 10px; border-radius: 6px; background: #1a1530; border: 1px solid var(--line); overflow: hidden; }
+    #fill { height: 100%; width: 0; background: linear-gradient(90deg, #7a3cff, var(--inf)); box-shadow: 0 0 12px var(--inf); transition: width .2s; }
+    #pct { color: var(--dim); font-size: 13px; letter-spacing: 1px; }
+    #tip { color: #6f6896; font-size: 12px; max-width: 80%; text-align: center; }
+
+    /* messages from the engine, and the phone note */
+    #msg { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); max-width: 90%; display: none; z-index: 5; }
+    #msg div { margin-bottom: 6px; padding: 8px 12px; border-radius: 8px; background: #2a2448; border: 1px solid var(--line); font-size: 13px; }
+    #msg div.error { background: #4a1020; border-color: #ff5a7a; }
+    #msg div.warning { background: #4a3a10; border-color: var(--gold); }
+    /* narrow screens: drop the centre title so the back link and Fullscreen have room */
+    @media (max-width: 520px) { #bar .title { display: none; } }
+    #phone { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; z-index: 6;
+             background: #07060fe6; padding: 24px; text-align: center; }
+    #phone .box { max-width: 340px; border: 1px solid var(--line); border-radius: 14px; padding: 20px; background: #120e24; }
+    #phone h2 { margin: 0 0 8px; color: var(--inf); font-size: 20px; }
+    #phone p { margin: 0 0 14px; color: var(--dim); }
+    #phone button { border: 0; border-radius: 10px; padding: 12px 16px; font: 800 14px system-ui, sans-serif; cursor: pointer; }
+    #phone .go { background: var(--inf); color: #0b0a12; width: 100%; margin-bottom: 8px; }
+    #phone a { color: var(--dim); font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div id="bar">
+    <a href="../" title="Back to all games">← Orbit Cursed Studio</a>
+    <span class="title">INFINITY</span>
+    <button id="fs" type="button" title="Fullscreen">⛶ Fullscreen</button>
+  </div>
+  <div id="stage">
+    <div id="frame">
+      <canvas id="unity-canvas" width="960" height="600" tabindex="-1"></canvas>
+      <div id="loading">
+        <h1>INFINITY</h1>
+        <div id="track"><div id="fill"></div></div>
+        <div id="pct">Climbing the tower… 0%</div>
+        <div id="tip">Light the three seals on each floor, read the boss's red warnings, then take the Stair up.</div>
       </div>
-      <div id="unity-warning"> </div>
-      <div id="unity-footer">
-        <div id="unity-logo-title-footer"></div>
-        <div id="unity-fullscreen-button"></div>
-        <div id="unity-build-title">Infinity</div>
-      </div>
+      <div id="msg"></div>
     </div>
-    <script>
-      let canvas = document.querySelector("#unity-canvas");
-      let fullscreenContainer = document.querySelector("#unity-fullscreen-container");
+  </div>
+  <div id="phone"><div class="box">
+    <h2>Best on a computer</h2>
+    <p>Infinity is played with a keyboard and mouse, or a gamepad. On a phone, connect a Bluetooth keyboard or controller, and turn the phone sideways for a bigger view.</p>
+    <button class="go" type="button" id="phoneGo">I have a keyboard or controller</button>
+    <a href="../">← Back to games you can play by touch</a>
+  </div></div>
 
-      // Shows a temporary message banner/ribbon for a few seconds, or
-      // a permanent error message on top of the canvas if type=='error'.
-      // If type=='warning', a yellow highlight color is used.
-      // Modify or remove this function to customize the visually presented
-      // way that non-critical warnings and error messages are presented to the
-      // user.
-      function unityShowBanner(msg, type) {
-        var warningBanner = document.querySelector("#unity-warning");
-        function updateBannerVisibility() {
-          warningBanner.style.display = warningBanner.children.length ? 'block' : 'none';
-        }
-        var div = document.createElement('div');
-        div.innerHTML = msg;
-        warningBanner.appendChild(div);
-        if (type == 'error') div.style = 'background: red; padding: 10px;';
-        else {
-          if (type == 'warning') div.style = 'background: yellow; padding: 10px;';
-          setTimeout(function() {
-            warningBanner.removeChild(div);
-            updateBannerVisibility();
-          }, 5000);
-        }
-        updateBannerVisibility();
-      }
+  <script>
+    "use strict";
+    var canvas = document.getElementById("unity-canvas");
+    var frame = document.getElementById("frame");
+    var stage = document.getElementById("stage");
+    var ASPECT = 960 / 600; // the game's own shape (16:10)
 
-      var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/WebGL.loader.js";
-      var config = {
-        arguments: [],
-        dataUrl: buildUrl + "/WebGL.data.unityweb",
-        frameworkUrl: buildUrl + "/WebGL.framework.js.unityweb",
-        codeUrl: buildUrl + "/WebGL.wasm.unityweb",
-        streamingAssetsUrl: "StreamingAssets",
+    // Make the game as big as fits while keeping its shape.
+    function fit() {
+      if (document.fullscreenElement) { frame.style.width = "100%"; frame.style.height = "100%"; return; }
+      var cs = getComputedStyle(stage);
+      var w = stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      var h = stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      if (w / h > ASPECT) w = h * ASPECT; else h = w / ASPECT;
+      frame.style.width = Math.floor(w) + "px"; frame.style.height = Math.floor(h) + "px";
+    }
+    addEventListener("resize", fit);
+    document.addEventListener("fullscreenchange", fit);
+    fit();
 
-        // If you have a custom web site structure, or want to place multiple Unity build instances on the same page,
-        // you can pass fullscreenElementID: "my-unity-fullscreen-container-id", in this configuration field to
-        // explicitly point to the element tree root that is displayed in fullscreen mode.
-        fullscreenElementID: "unity-fullscreen-container",
+    // Messages from the engine: shown on the page (text only, never as HTML).
+    function showBanner(msg, type) {
+      var box = document.getElementById("msg");
+      var div = document.createElement("div");
+      div.textContent = String(msg);
+      if (type === "error" || type === "warning") div.className = type;
+      box.appendChild(div); box.style.display = "block";
+      if (type !== "error") setTimeout(function () { div.remove(); if (!box.children.length) box.style.display = "none"; }, 5000);
+    }
 
-        companyName: "InfinityProject",
-        productName: "Infinity",
-        productVersion: "0.11.261122",
-        showBanner: unityShowBanner,
-        // errorHandler: function(err, url, line) {
-        //    alert("error " + err + " occurred at line " + line);
-        //    // Return 'true' if you handled this error and don't want Unity
-        //    // to process it further, 'false' otherwise.
-        //    return true;
-        // },
-      };
+    // Fullscreen: the whole game frame (works on desktop and Android; iPhone Safari has no fullscreen for pages).
+    document.getElementById("fs").onclick = function () {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (frame.requestFullscreen) frame.requestFullscreen().catch(function () {});
+      canvas.focus();
+    };
+    if (!frame.requestFullscreen) document.getElementById("fs").style.display = "none";
 
-      // By default, Unity keeps WebGL canvas render target size matched with
-      // the DOM size of the canvas element (scaled by window.devicePixelRatio)
-      // Set this to false if you want to decouple this synchronization from
-      // happening inside the engine, and you would instead like to size up
-      // the canvas DOM size and WebGL render target sizes yourself.
-      // config.matchWebGLToCanvasSize = false;
+    // Phones: say up front that the game needs a keyboard or controller.
+    var isPhone = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && !matchMedia("(pointer: fine)").matches);
+    if (isPhone) {
+      document.getElementById("phone").style.display = "flex";
+      document.getElementById("phoneGo").onclick = function () { document.getElementById("phone").style.display = "none"; canvas.focus(); };
+    }
 
-      // If you would like all file writes inside Unity Application.persistentDataPath
-      // directory to automatically persist so that the contents are remembered when
-      // the user revisits the site the next time, uncomment the following line:
-      // config.autoSyncPersistentDataPath = true;
-      // This autosyncing is currently not the default behavior to avoid regressing
-      // existing user projects that might rely on the earlier manual
-      // JS_FileSystem_Sync() behavior, but in future Unity version, this will be
-      // expected to change.
+    var buildUrl = "Build";
+    var config = {
+      arguments: [],
+      dataUrl: buildUrl + "/WebGL.data.unityweb",
+      frameworkUrl: buildUrl + "/WebGL.framework.js.unityweb",
+      codeUrl: buildUrl + "/WebGL.wasm.unityweb",
+      streamingAssetsUrl: "StreamingAssets",
+      fullscreenElementID: "frame",
+      companyName: "InfinityProject",
+      productName: "Infinity",
+      productVersion: "0.11.261122",
+      showBanner: showBanner,
+      // sharp on high-DPI screens without rendering huge frames on 4K monitors
+      devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+    };
 
-      if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
-        // Mobile device style: fill the whole browser client area with the game canvas:
-
-        var meta = document.createElement('meta');
-        meta.name = 'viewport';
-        meta.content = 'width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes';
-        document.getElementsByTagName('head')[0].appendChild(meta);
-        document.querySelector("#unity-container").className = "unity-mobile";
-        canvas.className = "unity-mobile";
-
-        // To lower canvas resolution on mobile devices to gain some
-        // performance, uncomment the following line:
-        // config.devicePixelRatio = 1;
-
-
-      } else {
-        // Desktop style: Render the game canvas container in a window that can be maximized to fullscreen:
-        fullscreenContainer.style.width = "960px";
-        fullscreenContainer.style.height = "600px";
-      }
-
-
-      var script = document.createElement("script");
-      script.src = loaderUrl;
-      script.onload = () => {
-        const loadingContainer = document.querySelector("#unity-loading-container");
-        const progressBarFull = document.querySelector("#unity-progress-bar-full");
-
-        createUnityInstance(canvas, config, (progress) => {
-          if (progress < 1) {
-            loadingContainer.style.display = "block";
-            progressBarFull.style.width = 100 * progress + "%";
-          } else {
-            loadingContainer.style.display = "none";
-          }
-        }).then((unityInstance) => {
-                document.querySelector("#unity-fullscreen-button").onclick = () => {
-                  unityInstance.SetFullscreen(1);
-                };
-
-              }).catch((message) => {
-                alert(message);
-              });
-            };
-
-      document.body.appendChild(script);
-
-    </script>
-  </body>
+    var script = document.createElement("script");
+    script.src = buildUrl + "/WebGL.loader.js";
+    script.onload = function () {
+      var fill = document.getElementById("fill"), pct = document.getElementById("pct");
+      createUnityInstance(canvas, config, function (p) {
+        fill.style.width = (100 * p) + "%";
+        pct.textContent = "Climbing the tower… " + Math.round(100 * p) + "%";
+      }).then(function () {
+        document.getElementById("loading").classList.add("done");
+        canvas.focus();
+      }).catch(function (message) {
+        pct.textContent = "The tower wouldn't load.";
+        showBanner(message, "error");
+      });
+    };
+    script.onerror = function () { showBanner("Couldn't download the game. Check your connection and refresh.", "error"); };
+    document.body.appendChild(script);
+    // clicking the game gives it the keyboard
+    frame.addEventListener("pointerdown", function () { canvas.focus(); });
+  </script>
+</body>
 </html>
