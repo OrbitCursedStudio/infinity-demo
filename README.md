@@ -1,6 +1,6 @@
 # Infinity (demo)
 
-**Play it in your browser: https://drspaeman.github.io/infinity-demo/**
+**Play it in your browser: https://orbitcursedstudio.github.io/infinity-demo/**
 
 The first three floors of Infinity, a hardcore pixel-art climb up a tower that swallowed dying worlds.
 Light three seals on each floor, read the boss's red warnings, and take the Stair up.
