@@ -66,6 +66,10 @@
     #phone button { border: 0; border-radius: 10px; padding: 12px 16px; font: 800 14px system-ui, sans-serif; cursor: pointer; }
     #phone .go { background: var(--inf); color: #0b0a12; width: 100%; margin-bottom: 8px; }
     #phone a { color: var(--dim); font-size: 13px; }
+    /* touch: the game takes the whole stage in any shape; very short screens (phones held sideways) drop the bar */
+    body.touch #stage { padding: 0 0 env(safe-area-inset-bottom); }
+    body.touch #frame { border-radius: 0; box-shadow: none; }
+    @media (max-height: 420px) { body.touch #bar { display: none; } }
   </style>
 </head>
 <body>
@@ -87,10 +91,10 @@
     </div>
   </div>
   <div id="phone"><div class="box">
-    <h2>Best on a computer</h2>
-    <p>Infinity is played with a keyboard and mouse, or a gamepad. On a phone, connect a Bluetooth keyboard or controller, and turn the phone sideways for a bigger view.</p>
-    <button class="go" type="button" id="phoneGo">I have a keyboard or controller</button>
-    <a href="../">← Back to games you can play by touch</a>
+    <h2>Plays by touch</h2>
+    <p>Drag on the left side of the screen to move. ATK, ROLL and USE sit on the right, your items on the bottom left. Hold the phone either way: sideways gives the biggest view.</p>
+    <button class="go" type="button" id="phoneGo">Play</button>
+    <a href="?notouch" id="noTouch">Using a keyboard or controller? Hide the touch buttons</a>
   </div></div>
 
   <script>
@@ -101,8 +105,12 @@
     var ASPECT = 960 / 600; // the game's own shape (16:10)
 
     // Make the game as big as fits while keeping its shape.
+    var isPhone = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && !matchMedia("(pointer: fine)").matches);
+    var params = new URLSearchParams(location.search);
+    var touch = params.has("touch") || (isPhone && !params.has("notouch"));
+    if (touch) document.body.classList.add("touch");
     function fit() {
-      if (document.fullscreenElement) { frame.style.width = "100%"; frame.style.height = "100%"; return; }
+      if (document.fullscreenElement || touch) { frame.style.width = "100%"; frame.style.height = "100%"; return; }
       var cs = getComputedStyle(stage);
       var w = stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
       var h = stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
@@ -131,9 +139,8 @@
     };
     if (!frame.requestFullscreen) document.getElementById("fs").style.display = "none";
 
-    // Phones: say up front that the game needs a keyboard or controller.
-    var isPhone = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && !matchMedia("(pointer: fine)").matches);
-    if (isPhone) {
+    // Phones: a short note on the touch controls before the first tap (that tap also lets the game play sound).
+    if (touch) {
       document.getElementById("phone").style.display = "flex";
       document.getElementById("phoneGo").onclick = function () { document.getElementById("phone").style.display = "none"; canvas.focus(); };
     }
