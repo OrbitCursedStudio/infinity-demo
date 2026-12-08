@@ -12,6 +12,7 @@ The first three floors of Infinity, a hardcore climb up a tower that swallowed d
 - Every key can be changed under Keys on the title screen
 - Your climb saves in this browser
 - Font: Jersey 10 by The Soft Type Project Authors, under the SIL Open Font License 1.1 (see FONT-LICENSE.txt)
+- Made with Unity; third-party notices are in THIRD-PARTY-NOTICES.txt
 
 #### How to play
 
